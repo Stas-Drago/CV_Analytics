@@ -2,18 +2,33 @@ import { api, jsonOptions } from "./api.js?v=stage7-2";
 import { button, element, formatTime, setState } from "./ui.js?v=stage7-2";
 
 const seenTaskIds = new Set();
+const unreadTaskIds = new Set();
 let initialLoad = true;
 let refreshCallback = null;
 let pendingDecision = null;
 
 function notifyNew(tasks) {
   const newTasks = tasks.filter((item) => item.shadow_task && !seenTaskIds.has(item.shadow_task.id));
-  for (const item of tasks) if (item.shadow_task) seenTaskIds.add(item.shadow_task.id);
-  if (initialLoad) { initialLoad = false; return; }
-  if (!("Notification" in window) || Notification.permission !== "granted") return;
-  for (const item of newTasks) {
-    new Notification("Новое наблюдение требует проверки", { body: `${item.object_type} · ${formatTime(item.occurred_at)}`, tag: `shadow-${item.shadow_task.id}` });
+  for (const item of tasks) {
+    if (!item.shadow_task) continue;
+    seenTaskIds.add(item.shadow_task.id);
+    unreadTaskIds.add(item.shadow_task.id);
   }
+  const suppressNotifications = initialLoad;
+  initialLoad = false;
+  if (!suppressNotifications && "Notification" in window && Notification.permission === "granted") {
+    for (const item of newTasks) {
+      new Notification("Новое наблюдение требует проверки", { body: `${item.object_type} · ${formatTime(item.occurred_at)}`, tag: `shadow-${item.shadow_task.id}` });
+    }
+  }
+}
+
+function updateBadge() {
+  const badge = document.querySelector("#high-count");
+  const count = unreadTaskIds.size;
+  badge.textContent = count > 99 ? "99+" : String(count);
+  badge.hidden = count === 0;
+  badge.setAttribute("aria-label", `${document.querySelector("#high-panel").hidden ? "Открыть" : "Закрыть"} очередь задач на проверку${count ? `, ${count} новых` : ""}`);
 }
 
 function openDecision(event, action) {
@@ -52,13 +67,31 @@ export async function loadHighQueue({ silent = false } = {}) {
     notifyNew(result.items);
     root.replaceChildren();
     for (const event of result.items) root.append(highCard(event));
-    document.querySelector("#high-count").textContent = String(result.items.length);
+    for (const item of result.items) if (item.shadow_task) unreadTaskIds.add(item.shadow_task.id);
+    updateBadge();
     setState(status, result.items.length ? "" : "Новых high-наблюдений нет.");
   } catch (error) { if (!silent) setState(status, error.message, "error"); }
 }
 
 export function installAlerts(onRefresh) {
   refreshCallback = onRefresh;
+  const badge = document.querySelector("#high-count");
+  badge.addEventListener("click", () => {
+    const panel = document.querySelector("#high-panel");
+    panel.hidden = !panel.hidden;
+    badge.setAttribute("aria-expanded", String(!panel.hidden));
+    if (!panel.hidden) {
+      unreadTaskIds.clear();
+      updateBadge();
+      loadHighQueue({ silent: true });
+    } else updateBadge();
+  });
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest(".alerts-menu")) {
+      document.querySelector("#high-panel").hidden = true;
+      badge.setAttribute("aria-expanded", "false");
+    }
+  });
   const notificationButton = document.querySelector("#notifications-button");
   if ("Notification" in window) {
     notificationButton.hidden = false;

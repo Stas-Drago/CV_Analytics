@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>Видеоаналитика · Локальный контур</title>
-  <link rel="stylesheet" href="/assets/styles/app.css?v=stage7-2">
+  <link rel="stylesheet" href="/assets/styles/app.css?v=stage7-5">
 </head>
 <body>
   <section id="login-view" class="login-shell" aria-labelledby="login-title">
@@ -26,6 +26,14 @@
       <div class="topbar-actions">
         <span class="environment-chip">Локальный контур</span>
         <span id="camera-status" class="status-chip neutral">Камера: проверка…</span>
+        <div class="alerts-menu">
+          <button id="high-count" class="count-badge" type="button" aria-label="Открыть очередь задач на проверку" aria-expanded="false" aria-controls="high-panel" hidden></button>
+          <aside id="high-panel" class="panel high-panel" aria-labelledby="high-title" hidden>
+            <div class="panel-heading"><div><p class="eyebrow amber">Shadow queue</p><h2 id="high-title">Требует проверки</h2></div></div>
+            <div id="high-state" class="state-block loading">Загрузка очереди…</div>
+            <div id="high-list" class="high-list"></div>
+          </aside>
+        </div>
         <button id="notifications-button" class="button ghost" type="button" hidden>Включить уведомления</button>
         <div class="identity"><strong id="current-user"></strong><span id="current-role"></span></div>
         <button id="logout-button" class="button ghost" type="button">Выйти</button>
@@ -38,12 +46,6 @@
         <div class="camera-stage"><img id="camera-stream" alt="Поток локальной камеры с рамками распознавания"></div>
         <div class="camera-footer"><p id="camera-meta">Ожидание первого кадра…</p><p>Рамка: класс COCO · confidence · ID трека</p></div>
       </section>
-
-      <aside id="high-panel" class="panel high-panel" aria-labelledby="high-title">
-        <div class="panel-heading"><div><p class="eyebrow amber">Shadow queue</p><h2 id="high-title">Требует проверки</h2></div><span id="high-count" class="count-badge">0</span></div>
-        <div id="high-state" class="state-block loading">Загрузка очереди…</div>
-        <div id="high-list" class="high-list"></div>
-      </aside>
 
       <section class="panel search-panel" aria-labelledby="search-title">
         <div class="panel-heading"><div><p class="eyebrow">Поиск по наблюдениям</p><h2 id="search-title">Спросите систему</h2></div><span class="subtle">Qdrant + PostgreSQL</span></div>
@@ -83,6 +85,6 @@
     </form>
   </dialog>
 
-  <script type="module" src="/src/main.js?v=stage7-2"></script>
+  <script type="module" src="/src/main.js?v=stage7-5"></script>
 </body>
 </html>

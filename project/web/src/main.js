@@ -28,7 +28,7 @@ function showDashboard(user) {
   document.querySelector("#current-role").textContent = user.role;
   const operational = user.role === "operator" || user.role === "supervisor";
   document.querySelector("#camera-panel").hidden = !operational;
-  document.querySelector("#high-panel").hidden = !operational;
+  document.querySelector(".alerts-menu").hidden = !operational;
   document.querySelector("#camera-status").hidden = !operational;
   if (operational) {
     document.querySelector("#camera-stream").src = "/api/camera/stream";
